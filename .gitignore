@@ -1,0 +1,27 @@
+# Dataset — 84k images, too large for git. Download from Kaggle (see README §2).
+mrleyedataset/
+
+# Generated artifacts — reproducible by running the scripts (README §3)
+models/
+splits/
+
+# Report working files — submitted separately, not part of the code repo
+report_draft.docx
+report_skeleton.md
+screenshots/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local tooling / editor
+.claude/
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+desktop.ini
+~$*

@@ -1,0 +1,10 @@
+# TensorFlow 2.10 is the LAST version with native Windows GPU support.
+# numpy must stay <1.24 for TF 2.10 compatibility.
+tensorflow==2.10.1
+numpy==1.23.5
+pandas==1.5.3
+scikit-learn==1.2.2
+matplotlib==3.7.1
+opencv-python==4.8.0.76
+tqdm==4.66.1
+protobuf==3.19.6
