@@ -1,13 +1,11 @@
 """
-Shared data-loading utilities built on tf.data (TensorFlow's input pipeline).
+Shared tf.data input pipeline.
 
-Concept in one line: tf.data streams images from disk in parallel, decodes
-and resizes them once, caches the compact uint8 result in RAM, then shuffles
-and batches from memory every epoch so the GPU is never left waiting on disk.
-
-All images are returned as float32 in [0, 1]. Any further scaling a model
-needs (e.g. MobileNetV2 wants [-1, 1]) is done INSIDE the model with a
-Rescaling layer, so a saved model is self-contained.
+Images are decoded and resized once, cached in RAM as uint8, then shuffled,
+augmented and batched from memory each epoch. Images are returned as
+float32 in [0, 1]; any model-specific scaling (e.g. MobileNetV2's [-1, 1])
+is done inside the model with a Rescaling layer so saved models stay
+self-contained.
 """
 
 import pandas as pd
@@ -46,17 +44,12 @@ def _to_rgb(img, label):
 
 
 def _make_augmenter(img_size: int):
-    """Train-time augmentation as plain tf.image ops.
+    """Train-time augmentation: horizontal flip, ~10% zoom with small
+    translations (upscale + random crop) and 10% contrast jitter.
 
-    Deliberately NOT Keras augmentation layers inside the model: in TF 2.10
-    those fall back to a per-image while_loop on GPU (no vectorized kernel)
-    and dominate step time (~6 s/batch measured). These tf.image ops run in
-    parallel on CPU cores inside the tf.data pipeline instead.
-
-    Mirrors the original recipe: horizontal flip, ~10% zoom with small
-    translations (upscale + random crop), 10% contrast jitter. Rotation was
-    dropped -- it required the non-vectorizable projective transform, and
-    random cropping already provides similar geometric variation.
+    Implemented as tf.image ops in the pipeline rather than Keras
+    augmentation layers in the model: in TF 2.10 those layers fall back to
+    a per-image while_loop on GPU and dominate step time.
     """
     big = int(round(img_size * 1.1))
 
@@ -102,9 +95,8 @@ def make_dataset(
 def class_weights(train_csv: str):
     """
     Weight each class inversely to its frequency so the loss doesn't favour
-    the majority class. With MRL the classes are roughly balanced, so this is
-    a small correction -- but it is cheap insurance and easy to justify in
-    the report as a deliberate design decision.
+    the majority class. The MRL classes are roughly balanced, so this is a
+    small correction.
     """
     df = pd.read_csv(train_csv)
     n = len(df)

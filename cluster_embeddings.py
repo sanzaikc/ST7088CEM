@@ -1,20 +1,17 @@
 """
-Step 6 (TASK 2): Unsupervised clustering of learned CNN embeddings.
+Unsupervised clustering of learned CNN embeddings.
 
-Why this exists: the assignment brief requires MORE THAN ONE task type. Task
-1 is supervised classification; this script is an UNSUPERVISED task. We take
-the trained network, chop off the final classification layer, and use the
-penultimate-layer activations as an "embedding" (a compact numeric summary
-of each image). Then:
+Uses the penultimate-layer (GAP) activations of a trained model as an
+embedding for each test image, then:
 
-- K-Means (k=2) clusters the embeddings WITHOUT using labels.
-- Adjusted Rand Index (ARI) measures agreement between the discovered
-  clusters and the true open/closed labels (1.0 = identical grouping,
-  0.0 = random). Silhouette score measures cluster compactness.
-- t-SNE projects the high-dimensional embeddings to 2D for a figure.
+- K-Means (k=2) clusters the embeddings without using labels.
+- Adjusted Rand Index measures agreement between the clusters and the true
+  open/closed labels (1.0 = identical grouping, 0.0 = random); silhouette
+  score measures cluster compactness.
+- t-SNE projects the embeddings to 2D for visualisation.
 
-If clusters align with labels, the network has learned a genuinely
-class-separating representation -- a nice deep result for the report.
+High agreement means the network has learned a class-separating
+representation without ever seeing cluster assignments.
 
 Usage:
     python cluster_embeddings.py models/mobilenetv2.h5

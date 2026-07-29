@@ -1,8 +1,7 @@
 """
-Quick environment check. Run this FIRST and screenshot the output together
-with `nvidia-smi` in the same terminal -- the assignment brief requires
-screenshots that clearly show the device the experiments ran on, and this
-gives you exactly that evidence.
+Environment check: prints Python/TensorFlow versions, lists visible GPUs
+and runs a small matrix multiplication on the GPU to verify it works
+end-to-end.
 
 Usage:
     python check_gpu.py
@@ -16,7 +15,7 @@ import tensorflow as tf
 print("=" * 60)
 print("Python      :", sys.version.split()[0])
 print("Platform    :", platform.platform())
-print("Machine     :", platform.node())          # your PC's name -> device evidence
+print("Machine     :", platform.node())
 print("TensorFlow  :", tf.__version__)
 print("Built w/CUDA:", tf.test.is_built_with_cuda())
 

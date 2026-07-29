@@ -1,9 +1,8 @@
 """
-Step 7 (TASK 3): Real-time webcam demo with TEMPORAL drowsiness detection.
+Real-time webcam demo with temporal drowsiness detection.
 
-This is where classification becomes a drowsiness DETECTOR. A single closed-
-eye frame is just a blink; drowsiness is a pattern over time. Two temporal
-rules (both standard in the driver-monitoring literature -- cite them):
+A single closed-eye frame is just a blink; drowsiness is a pattern over
+time. Two temporal rules are combined:
 
 1. Sustained closure: eyes closed continuously for >= CLOSED_SECS seconds.
 2. PERCLOS: percentage of frames with closed eyes over a rolling window
@@ -14,11 +13,10 @@ Pipeline per frame:
   within the face -> crop each eye -> CNN -> P(open) -> average over eyes
   -> update temporal state -> draw overlay, sound alarm if drowsy.
 
-Known limitation (discuss it in the report, don't hide it): the Haar eye
-cascade often FAILS to find eyes when they are closed. We handle this by
-treating "face found but no eyes found" as a closed-eye observation. Also
-note the domain gap: MRL is infrared, your webcam is RGB (we convert to
-grayscale to reduce the gap).
+The Haar eye cascade often fails to find eyes when they are closed, so
+"face found but no eyes found" is treated as a closed-eye observation.
+Frames are converted to grayscale to reduce the RGB-webcam vs infrared
+training-data gap.
 
 Keys: q = quit.
 
@@ -123,9 +121,8 @@ def main(model_path: str):
                     closed_since = now
             else:
                 closed_since = None
-        # If no face at all we make no observation. The driver may have
-        # slumped out of frame -- a real system should alarm on prolonged
-        # face absence too. (Good limitation to discuss.)
+        # If no face at all we make no observation. A production system
+        # should alarm on prolonged face absence too.
 
         # Drop history outside the PERCLOS window
         while history and now - history[0][0] > PERCLOS_WINDOW:

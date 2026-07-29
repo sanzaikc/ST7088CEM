@@ -1,13 +1,11 @@
 """
-Step 5: Grad-CAM interpretability.
+Grad-CAM interpretability.
 
-Grad-CAM in one paragraph: for a given prediction, we compute the gradient of
-the output with respect to the LAST convolutional layer's feature maps. The
-gradient tells us how much each feature map influenced the decision; we
-weight the maps by it and average, giving a coarse heatmap of WHERE the
-network was looking. If the heatmap lights up on the eyelid/iris region we
-gain confidence the model uses genuine eye features, not background quirks
--- exactly the kind of critical evaluation the marking rubric asks for.
+For a given prediction, Grad-CAM computes the gradient of the output with
+respect to the last convolutional layer's feature maps, weights the maps by
+that gradient and averages them, giving a coarse heatmap of where the
+network was looking. Heat concentrated on the eyelid/iris region indicates
+the model relies on genuine eye features rather than background artefacts.
 
 Usage:
     python gradcam.py models/mobilenetv2.h5

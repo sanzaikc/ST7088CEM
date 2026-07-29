@@ -1,23 +1,16 @@
 """
-Step 2: Train a baseline CNN from scratch (64x64 grayscale input).
+Train a baseline CNN from scratch (64x64 grayscale input).
 
-CNN in one paragraph: a convolutional layer slides small learnable filters
-over the image; early filters learn edges/curves, deeper ones combine them
-into shapes like "eyelid closed". Pooling shrinks the image so deeper layers
-see a wider context. At the end we squash everything to a single sigmoid
-output: the probability the eye is OPEN (label 1).
+Architecture notes:
+- BatchNormalization after each conv block stabilises and speeds up
+  training.
+- GlobalAveragePooling instead of Flatten keeps the parameter count low
+  and reduces overfitting.
+- Dropout regularises the classification head.
+- Augmentation (flip/zoom-crop/contrast) happens in the tf.data pipeline,
+  training split only.
 
-Design choices you can defend in the report:
-- BatchNormalization after each conv: normalises activations, which
-  stabilises and speeds up training.
-- GlobalAveragePooling instead of Flatten: averages each feature map to one
-  number -> far fewer parameters than Flatten+Dense, so less overfitting.
-- Dropout: randomly disables neurons during training so the network cannot
-  rely on any single feature (regularisation).
-- Data augmentation (flip/zoom-crop/contrast) is applied in the tf.data
-  input pipeline, training split only. It simulates camera variation and
-  reduces overfitting. (Implemented as tf.image ops rather than Keras
-  augmentation layers, which serialise per-image on GPU in TF 2.10.)
+Output is a single sigmoid unit: P(open), with labels 0 = closed, 1 = open.
 
 Usage:
     python train_baseline_cnn.py
@@ -45,10 +38,6 @@ IMG = config.BASELINE_IMG_SIZE
 
 def build_model():
     inputs = layers.Input(shape=(IMG, IMG, 1))
-
-    # NOTE: augmentation lives in the tf.data pipeline (utils_data), not in
-    # the model -- Keras augmentation layers hit a per-image while_loop
-    # fallback on GPU in TF 2.10 and were the training bottleneck.
 
     # Block 1: 32 filters
     x = layers.Conv2D(32, 3, padding="same", activation="relu")(inputs)

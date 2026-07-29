@@ -1,22 +1,16 @@
 """
-Step 3: Transfer learning with MobileNetV2 (96x96 RGB input).
+Transfer learning with MobileNetV2 (96x96 RGB input).
 
-Transfer learning in one paragraph: MobileNetV2 was pre-trained on ImageNet
-(1.3M photos), so its convolutional layers already detect generic visual
-features (edges, textures, shapes). We reuse those layers as a fixed feature
-extractor and train only a small new classification "head" for eye state
-(phase 1). Then we unfreeze the top of the backbone and continue with a tiny
-learning rate so the pretrained features adapt slightly to infrared eye
-images without being destroyed (phase 2, "fine-tuning").
+Training runs in two phases: phase 1 trains a new classification head on
+the frozen ImageNet backbone; phase 2 unfreezes the top of the backbone
+(from FINE_TUNE_AT) and fine-tunes at a much smaller learning rate.
 
-Modifications to the stock architecture (report these under the
-"algorithm modifications" marking criterion):
+Changes from the stock architecture:
 1. Custom head: GlobalAveragePooling -> Dropout(0.3) -> Dense(1, sigmoid),
    replacing the 1000-class ImageNet head.
-2. Input adapted to grayscale infrared images replicated to 3 channels, and
-   a Rescaling layer mapping [0,1] -> [-1,1] as MobileNetV2 expects.
-3. Two-phase training schedule with partial unfreezing (FINE_TUNE_AT) --
-   try 100 vs 130 as a small ablation to show the impact of unfreezing depth.
+2. Grayscale infrared input replicated to 3 channels, plus a Rescaling
+   layer mapping [0,1] -> [-1,1] as MobileNetV2 expects.
+3. Two-phase schedule with partial unfreezing (FINE_TUNE_AT).
 4. Class weighting in the loss.
 
 Usage:
@@ -46,10 +40,7 @@ PHASE2_EPOCHS = 15
 def build_model():
     inputs = layers.Input(shape=(IMG, IMG, 3))
 
-    # Augmentation happens in the tf.data pipeline (see utils_data) -- Keras
-    # augmentation layers serialise per-image on GPU in TF 2.10.
-
-    # Our pipeline delivers [0,1]; MobileNetV2 was trained on [-1,1]
+    # The pipeline delivers [0,1]; MobileNetV2 was trained on [-1,1]
     x = layers.Rescaling(scale=2.0, offset=-1.0)(inputs)
 
     base = tf.keras.applications.MobileNetV2(

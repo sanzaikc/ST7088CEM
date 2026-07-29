@@ -1,12 +1,10 @@
 """
-Step 1: Prepare the MRL Eye Dataset with a SUBJECT-WISE 70/15/15 split.
+Prepare the MRL Eye Dataset with a subject-wise 70/15/15 split.
 
-Why subject-wise? The dataset contains ~84k images from 37 people. If we
-split randomly by image, photos of the SAME person land in both train and
-test, so the model can partly "recognise the person" instead of learning
-eye state -- inflating test accuracy. Assigning whole subjects to one split
-each is the methodologically correct choice, and a strong talking point for
-the report's data-preparation and discussion sections.
+The split is subject-wise because a random image-level split would place
+near-duplicate frames of the same person in both train and test, letting
+the model partly recognise the person instead of the eye state and
+inflating test accuracy. Whole subjects are assigned to exactly one split.
 
 MRL filename format (official): sNNNN_imageID_gender_glasses_eyestate_
 reflections_lighting_sensor.png, where field 5 (index 4) is the eye state:
@@ -144,7 +142,7 @@ def main():
         print("Wrote", out)
 
     # ------------------------------------------------------------------
-    # 4. Class-balance figure for the report
+    # 4. Class-balance figure
     # ------------------------------------------------------------------
     fig, ax = plt.subplots(figsize=(6, 4))
     table = (

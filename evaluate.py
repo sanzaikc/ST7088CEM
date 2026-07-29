@@ -1,17 +1,14 @@
 """
-Step 4: Evaluate a trained model on the held-out TEST split.
+Evaluate a trained model on the held-out test split.
 
-Produces everything the report's experimental section needs:
-- accuracy, precision, recall, F1 (per class + macro)
+Produces:
+- classification report (accuracy, precision, recall, F1) + metrics JSON
 - confusion matrix figure
 - ROC curve + AUC
-- a grid of misclassified images (gold for the discussion section: WHY does
-  the model fail? glasses? reflections? half-open eyes?)
+- a grid of the misclassified images for error analysis
 
-For drowsiness detection the metric that matters most is RECALL on the
-CLOSED class: a missed closed eye (false "open") means a sleeping driver
-gets no alarm. Say this explicitly in the report -- interpreting metrics in
-the context of the application is what the discussion marks reward.
+For this application the most important metric is recall on the closed
+class: a closed eye predicted as open means a drowsy driver gets no alarm.
 
 Usage:
     python evaluate.py models/baseline_cnn.h5
